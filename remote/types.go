@@ -59,7 +59,8 @@ type ServerConfigurationResponse struct {
 type InstallationScript struct {
 	ContainerImage string `json:"container_image"`
 	Entrypoint     string `json:"entrypoint"`
-	Script         string `json:"script"`
+	Script         string            `json:"script"`
+	Environment    map[string]string `json:"environment"`
 }
 
 // RawServerData is a raw response from the API for a server.
