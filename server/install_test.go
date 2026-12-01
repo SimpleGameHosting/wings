@@ -43,3 +43,20 @@ func TestAwaitInstallContainerReturnsDockerError(t *testing.T) {
 
 	assert.EqualError(t, err, "daemon gone")
 }
+
+func TestInstallEnvironmentIsAddedOnlyToTheInstallContainer(t *testing.T) {
+	serverEnvironment := []string{"SERVER_MEMORY=1024", "P_SERVER_UUID=abc"}
+
+	environment := installEnvironment(serverEnvironment, map[string]string{"STEAM_USER": "u", "STEAM_PASS": "p"})
+
+	assert.Equal(t, []string{"SERVER_MEMORY=1024", "P_SERVER_UUID=abc", "STEAM_PASS=p", "STEAM_USER=u"}, environment)
+	assert.Equal(t, []string{"SERVER_MEMORY=1024", "P_SERVER_UUID=abc"}, serverEnvironment)
+}
+
+func TestInstallEnvironmentWithoutExtrasIsTheServerEnvironment(t *testing.T) {
+	serverEnvironment := []string{"SERVER_MEMORY=1024"}
+
+	environment := installEnvironment(serverEnvironment, nil)
+
+	assert.Equal(t, serverEnvironment, environment)
+}

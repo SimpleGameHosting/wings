@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -416,7 +417,7 @@ func (ip *InstallationProcess) Execute() (string, error) {
 		Tty:          true,
 		Cmd:          []string{ip.Script.Entrypoint, "/mnt/install/install.sh"},
 		Image:        ip.Script.ContainerImage,
-		Env:          ip.Server.GetEnvironmentVariables(),
+		Env:          installEnvironment(ip.Server.GetEnvironmentVariables(), ip.Script.Environment),
 		Labels: map[string]string{
 			"Service":       "Pterodactyl",
 			"ContainerType": "server_installer",
@@ -592,4 +593,17 @@ func (s *Server) SyncInstallState(successful, reinstall bool) error {
 		Successful: successful,
 		Reinstall:  reinstall,
 	})
+}
+
+func installEnvironment(serverEnvironment []string, extra map[string]string) []string {
+	environment := append([]string{}, serverEnvironment...)
+	keys := make([]string, 0, len(extra))
+	for key := range extra {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	for _, key := range keys {
+		environment = append(environment, key+"="+extra[key])
+	}
+	return environment
 }
