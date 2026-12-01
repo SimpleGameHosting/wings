@@ -57,8 +57,8 @@ type ServerConfigurationResponse struct {
 // process. This is used when a server is installed for the first time, and when
 // a server is marked for re-installation.
 type InstallationScript struct {
-	ContainerImage string `json:"container_image"`
-	Entrypoint     string `json:"entrypoint"`
+	ContainerImage string            `json:"container_image"`
+	Entrypoint     string            `json:"entrypoint"`
 	Script         string            `json:"script"`
 	Environment    map[string]string `json:"environment"`
 }
